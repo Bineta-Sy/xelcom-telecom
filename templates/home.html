@@ -1,0 +1,463 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block header %}
+{% endblock %}
+
+{% block title %}Accueil - Mon Marché Agricole{% endblock %}
+
+{% block content %}
+<style>
+  html,body {
+            height: 100%;
+            margin: 0;
+            padding: 0;
+        }
+        main {
+    min-height: calc(100vh - 160px); /* ajuster selon header + footer */
+}
+section{
+  border-radius: 10px;
+}
+</style>
+<!-- CAROUSEL -->
+<div class="relative w-full overflow-hidden rounded-lg">
+  <div class="relative w-full h-64 md:h-96">
+    <img src="{% static 'images/monLogo.jpg' %}" class="absolute inset-0 w-full h-full object-cover slide active" alt="Image 1">
+    <img src="{% static 'images/agro1.jpg' %}" class="absolute inset-0 w-full h-full object-cover slide" alt="Image 3">
+    <img src="{% static 'images/agro2.jpg' %}" class="absolute inset-0 w-full h-full object-cover slide" alt="Image 4">
+    <img src="{% static 'images/agro3.jpg' %}" class="absolute inset-0 w-full h-full object-cover slide" alt="Image 5">
+    <img src="{% static 'images/agro4.jpg' %}" class="absolute inset-0 w-full h-full object-cover slide" alt="Image 6">
+  </div>
+
+  <!-- Texte centré -->
+  <div class="absolute inset-0 flex items-center justify-center pointer-events-none">
+    <h1 class="text-3xl md:text-5xl font-bold text-white text-center drop-shadow-lg animate-bounce"
+        style="text-transform: uppercase; font-family: ALGERIAN;">
+      Bienvenue sur notre marché AgroTeranga !
+    </h1>
+  </div>
+
+  <!-- Contrôles -->
+  <button id="prev" class="absolute left-2 top-1/2 transform -translate-y-1/2 text-white px-3 py-1 rounded-full z-10">‹</button>
+  <button id="next" class="absolute right-2 top-1/2 transform -translate-y-1/2 text-white px-3 py-1 rounded-full z-10">›</button>
+</div>
+
+<script>
+const slides = document.querySelectorAll('.slide');
+let current = 0;
+function showSlide(index) {
+  slides.forEach((slide, i) => { slide.style.opacity = '0'; slide.style.transition = 'opacity 1s ease'; });
+  slides[index].style.opacity = '1';
+}
+document.getElementById('prev').addEventListener('click', () => {
+  current = (current === 0) ? slides.length - 1 : current - 1;
+  showSlide(current);
+});
+document.getElementById('next').addEventListener('click', () => {
+  current = (current + 1) % slides.length;
+  showSlide(current);
+});
+setInterval(() => {
+  current = (current + 1) % slides.length;
+  showSlide(current);
+}, 5000);
+showSlide(current);
+</script>
+
+<!-- SECTION DESCRIPTION DE LA PLATEFORME -->
+<section class="w-full max-w-6xl mx-auto my-12 px-4" style="background-color: aliceblue; width: 120%;  height: 140%;">
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
+
+    <!-- Texte de description -->
+    <div class="space-y-6 animate__animated animate__fadeInLeft">
+      <h2 class="text-3xl md:text-4xl font-bold text-green-800" style="font-family: ALGERIAN;">
+        Comment fonctionne <span class="text-green-600">AgroTeranga</span> ?
+      </h2>
+      <p class="text-gray-700 text-lg leading-relaxed">
+        AgroTeranga est une plateforme innovante qui connecte directement <strong>producteurs, acheteurs</strong> et
+        <strong>transporteurs</strong>. Elle permet d’acheter des produits locaux, de garantir leur traçabilité, et de
+        soutenir le développement agricole au Sénégal.
+      </p>
+      <p class="text-gray-700 text-lg leading-relaxed">
+        Grâce à une interface intuitive, vous pouvez facilement trouver des produits frais, comparer les offres, et
+        planifier vos livraisons avec des transporteurs fiables.
+      </p>
+    </div>
+
+    <!-- Images avec animation -->
+    <div class="flex flex-col items-center space-y-6 animate__animated animate__fadeInRight">
+      <img src="{% static 'images/bineta.jpg' %}" 
+           alt="Concepteur 1" 
+           class="rounded-full shadow-lg w-40 h-40 object-cover transform transition-transform duration-300 hover:scale-105 hover:shadow-xl">
+      <img src="{% static 'images/khady.jpg' %}" 
+           alt="Concepteur 2" 
+           class="rounded-full shadow-lg w-40 h-40 object-cover transform transition-transform duration-300 hover:scale-105 hover:shadow-xl">
+    </div>
+  </div>
+</section>
+
+
+
+
+<section class="w-full max-w-full mx-auto my-10" style="background-color: aliceblue;">
+  <h2 class="text-2xl font-bold text-green-800 mb-6 text-center"
+      style="font-family: ALGERIAN; font-style: italic; font-weight: bold;">NOS CATÉGORIES DE PRODUITS</h2>
+
+  <div class="flex flex-wrap justify-center gap-6">
+    
+    <!-- Carte 1 -->
+    <div class="max-w-xs">
+      <div class="relative rounded-lg shadow-lg overflow-hidden transform transition-transform duration-300 hover:-translate-y-2 hover:scale-105 cursor-pointer">
+        <img src="/static/images/bannanes.jpeg" alt="Banane" class="w-full h-48 object-cover">
+        <div class="absolute bottom-0 w-full bg-black bg-opacity-50 text-white text-center py-2">
+          Banane
+        </div>
+      </div>
+    </div>
+
+    <!-- Carte 2 -->
+    <div class="max-w-xs">
+      <div class="relative rounded-lg shadow-lg overflow-hidden transform transition-transform duration-300 hover:-translate-y-2 hover:scale-105 cursor-pointer">
+        <img src="/static/images/mangues.jpeg" alt="Mangues" class="w-full h-48 object-cover">
+        <div class="absolute bottom-0 w-full bg-black bg-opacity-50 text-white text-center py-2">
+          Mangues
+        </div>
+      </div>
+    </div>
+
+
+     <!-- Carte 3 -->
+    <div class="max-w-xs">
+      <div class="relative rounded-lg shadow-lg overflow-hidden transform transition-transform duration-300 hover:-translate-y-2 hover:scale-105 cursor-pointer">
+        <img src="/static/images/pommes.jpeg" alt="Mangues" class="w-full h-48 object-cover">
+        <div class="absolute bottom-0 w-full bg-black bg-opacity-50 text-white text-center py-2">
+          Pommes
+        </div>
+      </div>
+    </div>
+
+
+
+     <!-- Carte 4 -->
+    <div class="max-w-xs">
+      <div class="relative rounded-lg shadow-lg overflow-hidden transform transition-transform duration-300 hover:-translate-y-2 hover:scale-105 cursor-pointer">
+        <img src="/static/images/or.jpeg" alt="Mangues" class="w-full h-48 object-cover">
+        <div class="absolute bottom-0 w-full bg-black bg-opacity-50 text-white text-center py-2">
+          Oranges
+        </div>
+      </div>
+    </div>
+
+
+    <!-- carte 5 -->
+    <div class="max-w-xs">
+      <div class="relative rounded-lg shadow-lg overflow-hidden transform transition-transform duration-300 hover:-translate-y-2 hover:scale-105 cursor-pointer">
+        <img src="/static/images/poivrons.jpeg" alt="Mangues" class="w-full h-48 object-cover">
+        <div class="absolute bottom-0 w-full bg-black bg-opacity-50 text-white text-center py-2">
+          Poivrons
+        </div>
+      </div>
+    </div>
+
+
+    <!-- carte 6 -->
+    <div class="max-w-xs">
+      <div class="relative rounded-lg shadow-lg overflow-hidden transform transition-transform duration-300 hover:-translate-y-2 hover:scale-105 cursor-pointer">
+        <img src="/static/images/piments.jpeg" alt="Mangues" class="w-full h-48 object-cover">
+        <div class="absolute bottom-0 w-full bg-black bg-opacity-50 text-white text-center py-2">
+          Piments
+        </div>
+      </div>
+    </div>
+
+    <!-- carte 6 -->
+    <div class="max-w-xs">
+      <div class="relative rounded-lg shadow-lg overflow-hidden transform transition-transform duration-300 hover:-translate-y-2 hover:scale-105 cursor-pointer">
+        <img src="/static/images/oignon_vert.jpeg" alt="Mangues" class="w-full h-48 object-cover">
+        <div class="absolute bottom-0 w-full bg-black bg-opacity-50 text-white text-center py-2">
+          Oignons Vert
+        </div>
+      </div>
+    </div>
+
+
+    <!-- carte 6 -->
+    <div class="max-w-xs">
+      <div class="relative rounded-lg shadow-lg overflow-hidden transform transition-transform duration-300 hover:-translate-y-2 hover:scale-105 cursor-pointer">
+        <img src="/static/images/persils.jpeg" alt="Mangues" class="w-full h-48 object-cover">
+        <div class="absolute bottom-0 w-full bg-black bg-opacity-50 text-white text-center py-2">
+          Persils
+        </div>
+      </div>
+    </div>
+
+
+    <!-- carte 6 -->
+    <div class="max-w-xs">
+      <div class="relative rounded-lg shadow-lg overflow-hidden transform transition-transform duration-300 hover:-translate-y-2 hover:scale-105 cursor-pointer">
+        <img src="/static/images/carotes.jpeg" alt="Mangues" class="w-full h-48 object-cover">
+        <div class="absolute bottom-0 w-full bg-black bg-opacity-50 text-white text-center py-2">
+          Carottes
+        </div>
+      </div>
+    </div>
+
+
+    <!-- carte 6 -->
+    <div class="max-w-xs">
+      <div class="relative rounded-lg shadow-lg overflow-hidden transform transition-transform duration-300 hover:-translate-y-2 hover:scale-105 cursor-pointer">
+        <img src="/static/images/patates.jpeg" alt="Mangues" class="w-full h-48 object-cover">
+        <div class="absolute bottom-0 w-full bg-black bg-opacity-50 text-white text-center py-2">
+          Patates
+        </div>
+      </div>
+    </div>
+
+
+    <!-- carte 6 -->
+    <div class="max-w-xs">
+      <div class="relative rounded-lg shadow-lg overflow-hidden transform transition-transform duration-300 hover:-translate-y-2 hover:scale-105 cursor-pointer">
+        <img src="/static/images/tomates.jpeg" alt="Mangues" class="w-full h-48 object-cover">
+        <div class="absolute bottom-0 w-full bg-black bg-opacity-50 text-white text-center py-2">
+          Tomates
+        </div>
+      </div>
+    </div>
+
+    <!-- carte 6 -->
+    <div class="max-w-xs">
+      <div class="relative rounded-lg shadow-lg overflow-hidden transform transition-transform duration-300 hover:-translate-y-2 hover:scale-105 cursor-pointer">
+        <img src="/static/images/oignons.jpeg" alt="Mangues" class="w-full h-48 object-cover">
+        <div class="absolute bottom-0 w-full bg-black bg-opacity-50 text-white text-center py-2">
+          Oignons
+        </div>
+      </div>
+    </div>
+
+
+    <!-- carte 6 -->
+    <div class="max-w-xs">
+      <div class="relative rounded-lg shadow-lg overflow-hidden transform transition-transform duration-300 hover:-translate-y-2 hover:scale-105 cursor-pointer">
+        <img src="/static/images/pomme1.jpeg" alt="Mangues" class="w-full h-48 object-cover">
+        <div class="absolute bottom-0 w-full bg-black bg-opacity-50 text-white text-center py-2">
+          Pomme de Terre
+        </div>
+      </div>
+    </div>
+        <!-- carte 6 -->
+    <div class="max-w-xs">
+      <div class="relative rounded-lg shadow-lg overflow-hidden transform transition-transform duration-300 hover:-translate-y-2 hover:scale-105 cursor-pointer">
+        <img src="/static/images/chou.jpeg" alt="Mangues" class="w-full h-48 object-cover">
+        <div class="absolute bottom-0 w-full bg-black bg-opacity-50 text-white text-center py-2">
+          Chou
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+<!-- SECTION MOTIVATIONS -->
+<section class="w-full max-w-6xl mx-auto my-12 px-4" style="background-color: aliceblue;">
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
+
+    <!-- Image -->
+    <div class="flex justify-center animate__animated animate__fadeInLeft">
+      <img src="{% static 'images/monLogo.jpg' %}" 
+           alt="Motivation AgroTeranga"
+           class="rounded-xl shadow-lg w-80 h-80 object-cover transform transition-transform duration-300 hover:scale-105 hover:shadow-xl">
+    </div>
+
+    <!-- Texte -->
+    <div class="space-y-6 animate__animated animate__fadeInRight">
+      <h2 class="text-3xl md:text-4xl font-bold text-green-800" style="font-family: ALGERIAN;">
+        Nos <span class="text-green-600">Motivations</span>
+      </h2>
+      <p class="text-gray-700 text-lg leading-relaxed">
+        Chez <strong>AgroTeranga</strong>, notre priorité est de renforcer les liens entre producteurs et consommateurs,
+        en valorisant les produits agricoles locaux. Nous croyons que chaque achat contribue au développement économique
+        des zones rurales et à la promotion d'une agriculture durable.
+      </p>
+      <p class="text-gray-700 text-lg leading-relaxed">
+        Nous travaillons sans relâche pour mettre en place une plateforme fiable, intuitive et accessible, afin que les
+        producteurs puissent trouver des débouchés et que les clients profitent de produits frais, sains et 100% sénégalais.
+      </p>
+    </div>
+
+  </div>
+</section>
+
+<!-- SECTION PRODUCTEURS -->
+<section class="w-full max-w-full mx-auto my-10" style="background-color: aliceblue;">
+  <h2 class="text-2xl font-bold text-green-800 mb-6 text-center"
+      style="font-family: ALGERIAN; font-style: italic; font-weight: bold;">NOS PRODUCTEURS</h2>
+  <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
+    {% for producteur in producteurs_actifs %}
+    <div class="bg-white rounded-lg shadow p-4 flex flex-col items-center text-center transform transition-transform duration-300 hover:-translate-y-2 hover:scale-105 cursor-pointer">
+
+      {% with utilisateur=producteur.utilisateur %}
+        {% if utilisateur.photo_profil %}
+        <img src="{{ utilisateur.photo_profil.url }}" alt="{{ utilisateur.first_name }} {{ utilisateur.last_name }}" class="w-24 h-24 rounded-full object-cover mb-4">
+        {% else %}
+        <img src="https://via.placeholder.com/150" alt="Photo de profil par défaut" class="w-24 h-24 rounded-full object-cover mb-4">
+        {% endif %}
+        <h3 class="text-lg font-semibold text-green-800">{{ utilisateur.first_name }} {{ utilisateur.last_name }}</h3>
+        <p class="text-gray-600 mb-2">{{ utilisateur.adresse }}</p>
+      {% endwith %}
+
+      <p class="text-sm text-gray-500 mb-2">{{ producteur.nb_abonnes }} abonnés</p>
+
+      <div class="w-full text-left mb-4">
+    <h4 class="font-semibold text-green-700 mb-1">Produits :</h4>
+    {% if producteur.nb_produits > 0 %}
+        <p class="text-gray-700 text-sm">
+            {{ producteur.pourcentage_produits|floatformat:2 }}% des produits de la plateforme
+        </p>
+    {% else %}
+        <p class="text-gray-500 text-sm">Aucun produit ajouté</p>
+    {% endif %}
+</div>
+
+
+      {% if user.is_authenticated and user.role == 'acheteur' %}
+      <button class="subscribe-btn py-1 px-4 rounded-lg font-semibold transition duration-300
+              {% if producteur.id in abonnements_ids %}
+              bg-red-600 hover:bg-red-700
+              {% else %}
+              bg-green-700 hover:bg-green-800
+              {% endif %}"
+              data-producteur-id="{{ producteur.id }}"
+              data-url="{% url 'users:toggle_abonnement' producteur.id %}">
+        {% if producteur.id in abonnements_ids %}
+        Se désabonner
+        {% else %}
+        S'abonner
+        {% endif %}
+      </button>
+      {% else %}
+      <p class="text-sm text-gray-500 italic mt-2">Connectez-vous en tant qu'acheteur pour vous abonner.</p>
+      {% endif %}
+
+    </div>
+    {% empty %}
+    <p class="text-center text-gray-500">Aucun producteur actif trouvé.</p>
+    {% endfor %}
+  </div>
+</section>
+
+<!-- SECTION TRANSPORTEURS -->
+<section class="w-full max-w-full mx-auto my-10" style="background-color: aliceblue;">
+  <h2 class="text-2xl font-bold text-green-800 mb-6 text-center"
+      style="font-family: ALGERIAN; font-style: italic; font-weight: bold;">NOS TRANSPORTEURS</h2>
+  <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
+    {% for transporteur in transporteurs_actifs %}
+    <div class="bg-white rounded-lg shadow p-4 flex flex-col items-center text-center transform transition-transform duration-300 hover:-translate-y-2 hover:scale-105 cursor-pointer">
+      <img src="{% if transporteur.photo_profil %}{{ transporteur.photo_profil.url }}{% else %}{% static 'images/default-avatar.png' %}{% endif %}"
+           alt="{{ transporteur.first_name }} {{ transporteur.last_name }}" class="w-24 h-24 rounded-full object-cover mb-4">
+      <h3 class="text-lg font-semibold text-green-800">{{ transporteur.first_name }} {{ transporteur.last_name }}</h3>
+      <p class="text-gray-600 mb-2">{{ transporteur.adresse }}</p>
+      {% if transporteur.services_list %}
+      <ul class="text-sm text-gray-700 mt-2">
+        {% for service in transporteur.services_list %}
+        <li><strong>{{ service.titre }} - {% if service.prix_provisoire %}{{ service.prix_provisoire }} FCFA dans {{ service.localite }}, {{ service.description }}{% else %}-{% endif %}</strong></li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <p class="text-gray-400 mt-2 font-bold">Aucun service disponible.</p>
+      {% endif %}
+    </div>
+    {% empty %}
+    <p class="text-center text-gray-500">Aucun transporteur actif trouvé.</p>
+    {% endfor %}
+  </div>
+</section>
+<section class="w-full max-w-full mx-auto my-10 grid grid-cols-1 md:grid-cols-3 gap-6" style="background-color: aliceblue;">
+  <!-- Carte 1 : À propos -->
+  <a href="{% url 'users:a_propos' %}" class="block rounded-xl shadow-md bg-green-50 py-6 px-4 transform transition-transform duration-300 hover:-translate-y-2 hover:scale-105 cursor-pointer">
+    <div class="flex items-center justify-center mb-4">
+      <img src="{% static 'images/monLogo.jpg' %}" alt="Logo AgroTeranga" class="w-12 h-12 mr-3">
+      <h2 class="text-xl font-bold text-green-800">À propos de notre plateforme</h2>
+    </div>
+    <p class="text-gray-700 text-base leading-relaxed">
+      AgroTeranga est une plateforme qui soutient l’agriculture locale au Sénégal. Nous collaborons avec des producteurs pour vous fournir des produits frais et naturels, 100% locaux.
+    </p>
+  </a>
+
+  <!-- Carte 2 : Statistiques -->
+  <a href="#" class="block rounded-xl shadow-md border border-green-500 bg-green-50 py-6 px-4 transform transition-transform duration-300 hover:-translate-y-2 hover:scale-105 cursor-pointer">
+    <div class="flex items-center justify-center mb-4">
+      <img src="{% static 'images/monLogo.jpg' %}" alt="Logo AgroTeranga" class="w-12 h-12 mr-3">
+      <h2 class="text-xl font-bold text-green-800">À propos des Statistiques</h2>
+    </div>
+    <ul class="text-gray-700 text-base space-y-2 text-center">
+      <li><strong>+{{ nb_producteurs }}</strong> producteurs partenaires</li>
+      <li><strong>+{{ nb_produits }}</strong> produits référencés</li>
+      <li><strong>+{{ nb_clients }}</strong> clients satisfaits</li>
+      <li><strong>+{{ nb_transporteurs }}</strong> transporteurs actifs</li>
+      <li><strong>+{{ nb_categories }}</strong> catégories de produits</li>
+    </ul>
+  </a>
+
+  <!-- Carte 3 : Zones -->
+  <a href="#" class="block rounded-xl shadow-md bg-green-50 py-6 px-4 transform transition-transform duration-300 hover:-translate-y-2 hover:scale-105 cursor-pointer">
+    <div class="flex items-center justify-center mb-4">
+      <img src="{% static 'images/monLogo.jpg' %}" alt="Logo AgroTeranga" class="w-12 h-12 mr-3">
+      <h2 class="text-xl font-bold text-green-800">Zones d’activité</h2>
+    </div>
+    {% if zones %}
+    <ul class="text-gray-700 text-base leading-relaxed list-disc list-inside space-y-1">
+      {% for zone in zones %}
+      <li>{{ zone.nom }} - {{ zone.region }}</li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="text-gray-700 text-base leading-relaxed">Aucune zone n'a encore été ajoutée.</p>
+    {% endif %}
+  </a>
+</section>
+
+
+<!-- JS ABONNEMENTS -->
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const buttons = document.querySelectorAll('.subscribe-btn');
+  buttons.forEach(btn => {
+    btn.addEventListener('click', () => {
+      const url = btn.dataset.url;
+      if (!url) return;
+      btn.disabled = true;
+
+      fetch(url, {
+        method: 'POST',
+        headers: {
+          'X-CSRFToken': '{{ csrf_token }}',
+          'X-Requested-With': 'XMLHttpRequest',
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({})
+      })
+      .then(response => response.json())
+      .then(data => {
+        if (data.status === 'subscribed') {
+          btn.textContent = 'Se désabonner';
+          btn.classList.remove('bg-green-700','hover:bg-green-800');
+          btn.classList.add('bg-red-600','hover:bg-red-700');
+        } else if (data.status === 'unsubscribed') {
+          btn.textContent = "S'abonner";
+          btn.classList.remove('bg-red-600','hover:bg-red-700');
+          btn.classList.add('bg-green-700','hover:bg-green-800');
+        } else {
+          alert('Erreur : ' + (data.message || 'Statut inconnu'));
+        }
+      })
+      .catch(err => {
+        console.error('Erreur lors de la requête :', err);
+        alert('Une erreur est survenue, veuillez réessayer.');
+      })
+      .finally(() => btn.disabled = false);
+    });
+  });
+});
+</script>
+
+{% endblock %}

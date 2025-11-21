@@ -1,0 +1,546 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Messagerie</title>
+    <!-- Bootstrap CSS -->
+    <link rel="stylesheet" href="{% static 'css/bootstrap.min.css' %}">
+
+    <style>
+        body {
+            background-color: #eef3ef;
+            font-family: Arial, sans-serif;
+            margin-bottom: -40px;
+
+        }
+
+        .chat-container {
+            height: 80vh;
+            display: flex;
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            margin-top: 2rem;
+        }
+
+        /* Panneau des contacts */
+        .contacts-pane {
+            flex-basis: 30%;
+            border-right: 1px solid #d6e9d6;
+            padding: 15px 0;
+            overflow-y: auto;
+            background-color: #f7faf7;
+        }
+
+        .user-item {
+            cursor: pointer;
+            padding: 10px 15px;
+            border-radius: 8px;
+            margin-bottom: 5px;
+            transition: background-color 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .user-item:hover {
+            background-color: #cde8cd;
+            /* Vert clair au survol */
+        }
+
+        .user-item.active {
+            background-color: #b5dcb5;
+            /* Vert un peu plus foncé pour actif */
+            font-weight: 500;
+        }
+
+        /* Photo profil miniature dans liste contacts */
+        .user-photo {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            object-fit: cover;
+            margin-right: 8px;
+            border: 1px solid #ddd;
+        }
+
+        /* Panneau de la discussion */
+        .chat-pane {
+            flex-basis: 70%;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* En-tête discussion */
+        .chat-header {
+            padding: 15px 20px;
+            border-bottom: 1px solid #d6e9d6;
+            background-color: #2e7d32;
+            /* Vert foncé */
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: white;
+        }
+
+        /* Photo profil dans l'en-tête discussion */
+        #chat-header-photo {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 1px solid #ddd;
+        }
+
+        .chat-box {
+            flex-grow: 1;
+            padding: 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            background-color: #f4f9f4;
+        }
+
+        /* Messages */
+        .message-wrapper {
+            display: flex;
+            margin-bottom: 6px;
+            clear: both;
+        }
+
+        /* Styles de la bulle */
+        .message {
+            max-width: 70%;
+            padding: 10px 15px;
+            border-radius: 20px;
+            word-wrap: break-word;
+            font-size: 0.95rem;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        .message-content {
+            margin-bottom: 4px;
+        }
+
+        .message-date {
+            align-self: flex-end;
+            font-size: 0.75rem;
+            opacity: 0.7;
+        }
+
+        /* Messages reçus (gauche, vert clair) */
+        .message-wrapper.received {
+            justify-content: flex-start;
+        }
+
+        .message-wrapper.received .message {
+            background-color: #d4edda;
+            color: #000;
+            border-bottom-left-radius: 5px;
+        }
+
+        /* Messages envoyés (droite, vert foncé) */
+        .message-wrapper.sent {
+            justify-content: flex-end;
+        }
+
+        .message-wrapper.sent .message {
+            background-color: #2e7d32;
+            color: white;
+            border-bottom-right-radius: 5px;
+        }
+
+        .message-wrapper.sent .message-date {
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        /* Zone d'entrée */
+        .chat-input-area {
+            border-top: 1px solid #d6e9d6;
+            padding: 15px;
+            display: flex;
+            align-items: center;
+            background-color: #f7faf7;
+        }
+
+        #chat-message {
+            flex-grow: 1;
+            border-radius: 20px;
+            padding: 10px 15px;
+            border: 1px solid #2e7d32;
+            resize: none;
+            font-size: 1rem;
+            background-color: #c8e6c9;
+            color: #1b5e20;
+        }
+
+
+        #send-message {
+            margin-left: 10px;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: #43a047;
+            color: white;
+            border: none;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        #send-message:disabled {
+            background-color: #a5d6a7;
+            cursor: not-allowed;
+        }
+
+        #send-message:hover:not(:disabled) {
+            background-color: #2e7d32;
+        }
+
+        /* Bouton suppression */
+        .delete-btn {
+            border: none;
+            background: transparent;
+            cursor: pointer;
+            font-size: 1rem;
+            padding: 0 5px;
+            color: #888;
+            margin-left: 8px;
+        }
+
+        .delete-btn:hover {
+            color: #d9534f;
+        }
+    </style>
+
+</head>
+
+<body>
+    <div class="container chat-container">
+        <div class="contacts-pane">
+            <h5>Contacts</h5>
+            <!-- Recherche pour les contacts -->
+            <form method="get" class="mb-3 d-flex" style="gap: 0.5rem;">
+                <input type="text" name="query" placeholder="Rechercher un utilisateur..." class="form-control" value="{{ query }}">
+                <button type="submit" class="btn btn-success">Rechercher</button>
+            </form>
+            <ul id="user-list" class="list-unstyled mb-0">
+                {% for u in all_users %}
+                <li class="user-item" data-user-id="{{ u.id }}" data-username="{{ u.username }}"
+                    data-photo-url="{% if u.photo_profil %}{{ u.photo_profil.url }}{% else %}https://via.placeholder.com/24{% endif %}">
+                    <img src="{% if u.photo_profil %}{{ u.photo_profil.url }}{% else %}https://via.placeholder.com/40{% endif %}"
+                        alt="Photo de {{ u.first_name }}" class="user-photo" />
+                    <span>{{ u.first_name }} {{ u.last_name }} ({{ u.role }})</span>
+                    <span class="badge bg-danger float-end d-none" id="badge-{{ u.id }}">0</span>
+                </li>
+                {% endfor %}
+            </ul>
+        </div>
+
+        <div class="chat-pane">
+            <div id="chat-header" class="chat-header d-none">
+                <img id="chat-header-photo" src="" alt="Photo Profil" />
+                <strong></strong>
+            </div>
+            <div id="chat-box" class="chat-box"></div>
+            <div class="chat-input-area">
+                <textarea id="chat-message" placeholder="Écrire un message..." class="form-control" rows="1"></textarea>
+                <button id="send-message" disabled title="Envoyer">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"
+                        class="bi bi-send-fill" viewBox="0 0 16 16">
+                        <path
+                            d="M15.964.686a.5.5 0 0 0-.65-.65L.767 5.724l-.105.158a.5.5 0 0 0 .546.852L6.42 8.52l4.139 4.14a.5.5 0 0 0 .852.546l.158-.105 5.088-5.088a.5.5 0 0 0 .65-.65z" />
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap Bundle JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        const currentUserId = parseInt("{{ user.id }}", 10);
+        const currentUsername = "{{ user.username }}";
+
+        let currentChatUserId = null;
+        const chatBox = document.getElementById('chat-box');
+        const chatHeader = document.getElementById('chat-header');
+        const chatHeaderPhoto = document.getElementById('chat-header-photo');
+        const userList = document.querySelectorAll('.user-item');
+        const messageInput = document.getElementById('chat-message');
+        const sendMessageBtn = document.getElementById('send-message');
+        let pollingInterval = null;
+
+        function formatDate(datetimeString) {
+            const date = new Date(datetimeString);
+            return date.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+        }
+
+        function markMessagesAsRead(senderId) {
+            fetch(`/messagerie/mark_as_read/${senderId}/`, {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': '{{ csrf_token }}',
+                    'X-Requested-With': 'XMLHttpRequest'
+                }
+            })
+                .then(res => res.json())
+                .then(data => {
+                    if (data.status === 'success') {
+                        const badge = document.getElementById(`badge-${senderId}`);
+                        if (badge) {
+                            badge.textContent = '0';
+                            badge.classList.add('d-none');
+                        }
+                    }
+                })
+                .catch(console.error);
+        }
+
+        function fetchMessages(userId) {
+            if (!userId) return;
+            fetch(`/messagerie/get_messages/${userId}/`, {
+                headers: { 'X-Requested-With': 'XMLHttpRequest' }
+            })
+                .then(res => res.json())
+                .then(data => {
+                    chatBox.innerHTML = '';
+                    data.messages.forEach(m => {
+                        const wrapper = document.createElement('div');
+                        wrapper.classList.add(
+                            'message-wrapper',
+                            m.emetteur === currentUsername ? 'sent' : 'received'
+                        );
+
+                        const messageDiv = document.createElement('div');
+                        messageDiv.classList.add('message');
+                        messageDiv.innerHTML = `
+                            <div class="message-content" data-id="${m.id}">${m.contenu}</div>
+                            <div class="message-date">
+                                ${formatDate(m.date)}
+                                ${m.emetteur === currentUsername
+                                ? `<button class="delete-btn" data-id="${m.id}" data-type="supprimer_pour_tout_le_monde" title="Supprimer pour tous">🗑</button>`
+                                : `<button class="delete-btn" data-id="${m.id}" data-type="supprimer_pour_moi" title="Supprimer pour moi">❌</button>`
+                            }
+                            </div>
+                        `;
+
+                        wrapper.appendChild(messageDiv);
+                        chatBox.appendChild(wrapper);
+                    });
+                    chatBox.scrollTop = chatBox.scrollHeight;
+                    markMessagesAsRead(userId);
+                })
+                .catch(err => console.error('Erreur lors du chargement des messages :', err));
+        }
+
+        chatBox.addEventListener('click', (e) => {
+            if (e.target.classList.contains('delete-btn')) {
+                const messageId = e.target.getAttribute('data-id');
+                const action = e.target.getAttribute('data-type');
+
+                if (!messageId) {
+                    console.error('ID du message non défini');
+                    return;
+                }
+
+                // Demande confirmation avant suppression
+                const confirmation = confirm("Voulez-vous vraiment supprimer ce message ?");
+                if (!confirmation) return;  // Si annulation, on ne fait rien
+
+                fetch(`/messagerie/${action}/${messageId}/`, {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRFToken': '{{ csrf_token }}',
+                        'X-Requested-With': 'XMLHttpRequest'
+                    }
+                })
+                    .then(res => {
+                        if (!res.ok) throw new Error(`Erreur HTTP ${res.status}`);
+                        return res.json();
+                    })
+                    .then(data => {
+                        if (data.status === 'success') {
+                            fetchMessages(currentChatUserId);
+                        } else {
+                            alert(data.message || 'Erreur lors de la suppression');
+                        }
+                    })
+                    .catch(err => console.error('Erreur suppression :', err));
+            }
+        });
+
+
+
+
+
+
+        function fetchUnreadCounts() {
+            fetch('/messagerie/get_unread_counts/', {
+                headers: { 'X-Requested-With': 'XMLHttpRequest' }
+            })
+                .then(res => res.json())
+                .then(data => {
+                    userList.forEach(item => {
+                        const userId = item.getAttribute('data-user-id');
+                        const count = data[userId] || 0;
+                        const badge = document.getElementById(`badge-${userId}`);
+                        if (badge) {
+                            if (count > 0) {
+                                badge.textContent = count;
+                                badge.classList.remove('d-none');
+                            } else {
+                                badge.classList.add('d-none');
+                            }
+                        }
+                    });
+                })
+                .catch(console.error);
+        }
+
+        function startPolling() {
+            if (pollingInterval) clearInterval(pollingInterval);
+            pollingInterval = setInterval(() => {
+                if (currentChatUserId) fetchMessages(currentChatUserId);
+                fetchUnreadCounts();
+            }, 3000);
+        }
+
+        userList.forEach(item => {
+            item.addEventListener('click', () => {
+                userList.forEach(u => u.classList.remove('active'));
+                item.classList.add('active');
+
+                currentChatUserId = item.getAttribute('data-user-id');
+                const username = item.getAttribute('data-username');
+                const photoUrl = item.getAttribute('data-photo-url') || 'https://via.placeholder.com/24';
+
+                chatHeader.querySelector('strong').textContent = username;
+                chatHeaderPhoto.src = photoUrl;
+                chatHeader.classList.remove('d-none');
+
+                fetchMessages(currentChatUserId);
+                startPolling();
+                sendMessageBtn.disabled = false;
+                messageInput.focus();
+            });
+        });
+
+        sendMessageBtn.addEventListener('click', () => {
+            const content = messageInput.value.trim();
+            if (!content || !currentChatUserId) return;
+
+            sendMessageBtn.disabled = true;
+
+            fetch('/messagerie/send_message/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': '{{ csrf_token }}',
+                    'X-Requested-With': 'XMLHttpRequest'
+                },
+                body: JSON.stringify({
+                    recepteur_id: currentChatUserId,
+                    contenu: content
+                })
+            })
+                .then(res => res.json())
+                .then(data => {
+                    if (data.status === 'success') {
+                        messageInput.value = '';
+                        fetchMessages(currentChatUserId);
+                        fetchUnreadCounts();
+                    } else {
+                        alert(data.message || "Erreur lors de l'envoi du message.");
+                    }
+                })
+                .catch(err => console.error("Erreur envoi message :", err))
+                .finally(() => {
+                    sendMessageBtn.disabled = false;
+                });
+        });
+
+        messageInput.addEventListener('keydown', e => {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                sendMessageBtn.click();
+            }
+        });
+
+        window.onload = () => {
+            const firstUser = document.querySelector('.user-item');
+            if (firstUser) firstUser.click();
+            fetchUnreadCounts();
+        };
+
+
+
+
+
+
+        
+// JavaScript pour filtrer
+const searchInput = document.querySelector('input[name="query"]');
+
+searchInput.addEventListener('input', () => {
+    const query = searchInput.value.trim();
+
+    fetch(`/messagerie/live_search/?query=${encodeURIComponent(query)}`, {
+        headers: { 'X-Requested-With': 'XMLHttpRequest' }
+    })
+    .then(res => res.json())
+    .then(data => {
+        const userListEl = document.getElementById('user-list');
+        userListEl.innerHTML = '';
+
+        data.users.forEach(u => {
+            const li = document.createElement('li');
+            li.classList.add('user-item');
+            li.setAttribute('data-user-id', u.id);
+            li.setAttribute('data-username', u.username);
+            li.setAttribute('data-photo-url', u.photo_url);
+
+            li.innerHTML = `
+                <img src="${u.photo_url}" alt="Photo de ${u.first_name}" class="user-photo" />
+                <span>${u.first_name} ${u.last_name} (${u.role})</span>
+                <span class="badge bg-danger float-end d-none" id="badge-${u.id}">0</span>
+            `;
+
+            userListEl.appendChild(li);
+
+            // ré-attacher l'événement click pour ouvrir la discussion
+            li.addEventListener('click', () => {
+                userList.forEach(u => u.classList.remove('active'));
+                li.classList.add('active');
+
+                currentChatUserId = u.id;
+                chatHeader.querySelector('strong').textContent = u.username;
+                chatHeaderPhoto.src = u.photo_url;
+                chatHeader.classList.remove('d-none');
+
+                fetchMessages(currentChatUserId);
+                startPolling();
+                sendMessageBtn.disabled = false;
+                messageInput.focus();
+            });
+        });
+    })
+    .catch(console.error);
+});
+
+    </script>
+
+
+</body>
+
+</html>

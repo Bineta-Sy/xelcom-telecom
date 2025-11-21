@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+{% block title %}Détails de l'utilisateur{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <h2 class="text-2xl font-bold text-center mb-6">Détails de l'utilisateur</h2>
+
+    <div class="card shadow-lg p-6 bg-white rounded-lg max-w-2xl mx-auto">
+        <div class="flex flex-col md:flex-row items-center md:items-start gap-6">
+            
+            <!-- Photo de profil -->
+            <div class="flex-shrink-0">
+                {% if user_detail.photo_profil %}
+                    <img src="{{ user_detail.photo_profil.url }}" alt="Photo Profil"
+                         class="w-32 h-32 rounded-full border-2 border-green-500 shadow-md">
+                {% else %}
+                    <div class="w-32 h-32 flex items-center justify-center bg-gray-200 rounded-full border-2 border-gray-400 shadow-md">
+                        <span class="text-gray-500 text-sm">Pas de photo</span>
+                    </div>
+                {% endif %}
+            </div>
+
+            <!-- Informations utilisateur -->
+            <div class="flex-1">
+                <p class="mb-2"><strong>Nom d'utilisateur :</strong> <span class="text-gray-700">{{ user_detail.username }}</span></p>
+                <p class="mb-2"><strong>Email :</strong> <span class="text-gray-700">{{ user_detail.email }}</span></p>
+                <p class="mb-2"><strong>Prénom :</strong> <span class="text-gray-700">{{ user_detail.first_name }}</span></p>
+                <p class="mb-2"><strong>Nom :</strong> <span class="text-gray-700">{{ user_detail.last_name }}</span></p>
+                <p class="mb-2"><strong>Rôle :</strong> <span class="text-gray-700">{{ user_detail.role }}</span></p>
+                <p class="mb-2"><strong>Date d'inscription :</strong> <span class="text-gray-700">{{ user_detail.date_joined|date:"d/m/Y H:i" }}</span></p>
+                <p class="mb-2"><strong>Actif :</strong> 
+                    {% if user_detail.is_active %}
+                        <span class="text-green-600 font-semibold">Oui</span>
+                    {% else %}
+                        <span class="text-red-600 font-semibold">Non</span>
+                    {% endif %}
+                </p>
+            </div>
+        </div>
+
+        <!-- Bouton retour -->
+        <div class="mt-6 text-center">
+            <a href="{% url 'administration:admin_dashboard' %}" 
+               class="btn btn-secondary px-6 py-2 rounded hover:bg-gray-700 transition-colors">
+               Retour au tableau de bord
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

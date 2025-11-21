@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+
+{% block title %}Accueil | Ecommerce{% endblock %}
+
+{% block content %}
+<h1 class="mb-4 text-center">Bienvenue sur notre boutique en ligne !</h1>
+
+<div class="row">
+{% for produit, offre in produits_avec_offres %}
+    <div class="col-md-4 mb-4">
+        <div class="card h-100">
+            {% if produit.image %}
+                <img src="{{ produit.image.url }}" class="card-img-top" alt="{{ produit.nom }}">
+            {% endif %}
+            <div class="card-body">
+                <h5 class="card-title">{{ produit.nom }}</h5>
+                <p class="card-text">{{ produit.description|truncatechars:100 }}</p>
+                
+                {% if offre %}
+                    <p class="card-text text-danger fw-bold">Promo : {{ offre.prix_offre }} FCFA</p>
+                    <p class="card-text text-muted"><del>{{ produit.prix}} FCFA</del></p>
+                {% else %}
+                    <p class="card-text fw-bold">{{ produit.prix }} FCFA</p>
+                {% endif %}
+                
+                <a href="{% url 'produits:detail_produit' produit.id_prod %}" class="btn btn-primary">Voir plus</a>
+            </div>
+        </div>
+    </div>
+{% empty %}
+    <p>Aucun produit disponible pour le moment.</p>
+{% endfor %}
+
+
+</div>
+{% endblock %}

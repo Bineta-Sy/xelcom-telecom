@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+
+{% block title %}Profil Producteur{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <h2 class="mb-4">Tableau de bord - {{ user.username }}</h2>
+
+    <table class="table table-bordered">
+        <thead class="table-light">
+            <tr>
+                <th>Produit</th>
+                <th>Stock disponible</th>
+                <th>Prix (FCFA)</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for produit in produits %}
+                <tr>
+                    <td>{{ produit.nom }}</td>
+                    <td>{{ produit.stock_actuel }} unités</td>
+                    <td>{{ produit.prix }}</td>
+                    <td>
+                        <a href="{% url 'produits:detail_produit' produit.id %}" class="btn btn-primary btn-sm">Détails</a>
+                        <a href="{% url 'produits:ajouter_stock' produit.id %}" class="btn btn-success btn-sm">Ajouter Stock</a>
+                    </td>
+                </tr>
+            {% empty %}
+                <tr>
+                    <td colspan="4" class="text-center">Aucun produit disponible.</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

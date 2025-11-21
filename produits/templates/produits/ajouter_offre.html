@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% load widget_tweaks %} {#  Ajoute ceci pour pouvoir utiliser add_class #}
+
+{% block title %}Ajouter une offre - {{ produit.nom }}{% endblock %}
+
+{% block content %}
+<div class="max-w-3xl mx-auto mt-10">
+    <h1 class="text-3xl font-bold text-green-800 mb-6 text-center">
+        Ajouter une offre pour {{ produit.nom }}
+    </h1>
+
+    <div class="bg-white p-6 rounded shadow-md">
+        <form method="post" class="space-y-4">
+            {% csrf_token %}
+            
+            {% for field in form %}
+                <div>
+                    <label for="{{ field.id_for_label }}" class="block text-gray-700 font-semibold mb-1">
+                        {{ field.label }}
+                        {% if field.field.required %}<span class="text-red-500">*</span>{% endif %}
+                    </label>
+                    {{ field|add_class:"w-full border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-green-500" }}
+                    {% if field.help_text %}
+                        <small class="text-gray-500">{{ field.help_text }}</small>
+                    {% endif %}
+                    {% for error in field.errors %}
+                        <p class="text-red-500 text-sm mt-1">{{ error }}</p>
+                    {% endfor %}
+                </div>
+            {% endfor %}
+
+            <button type="submit" class="bg-green-700 text-white px-4 py-2 rounded hover:bg-green-800">
+                Créer l'offre
+            </button>
+        </form>
+    </div>
+</div>
+{% endblock %}

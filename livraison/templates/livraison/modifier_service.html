@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container mt-5">
+    <h2 class="mb-4">Modifier le service</h2>
+    <div class="card p-4 shadow">
+        <form method="post">
+            {% csrf_token %}
+            {{ form.as_p }}
+            <button type="submit" class="btn btn-success mt-2">Enregistrer les modifications</button>
+            <a href="{% url 'livraison:liste_services' %}" class="btn btn-secondary mt-2">Annuler</a>
+        </form>
+    </div>
+</div>
+{% endblock %}

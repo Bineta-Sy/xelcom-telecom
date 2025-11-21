@@ -1,0 +1,141 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container" style="background-color: aliceblue;">
+<style>
+    /* Style du panier */
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 20px;
+        font-family: Arial, sans-serif;
+    }
+
+    table th,
+    table td {
+        border: 1px solid #ddd;
+        padding: 12px;
+        text-align: center;
+    }
+
+    table th {
+        background-color: #4CAF50;
+        color: white;
+    }
+
+    table tr:nth-child(even) {
+        background-color: #f9f9f9;
+    }
+
+    table tr:hover {
+        background-color: #f1f1f1;
+    }
+
+    .btn {
+        display: inline-block;
+        padding: 10px 20px;
+        margin-top: 15px;
+        color: white;
+        text-decoration: none;
+        border-radius: 5px;
+        font-weight: bold;
+        transition: 0.3s;
+    }
+
+    .btn-vider {
+        background-color: #4CAF50;
+    }
+
+    .btn-vider:hover {
+        background-color: #45a049;
+    }
+
+    .btn-supprimer {
+        background-color: #e53e3e;
+        /* rouge */
+    }
+
+    .btn-supprimer:hover {
+        background-color: #c53030;
+    }
+
+    .actions {
+        margin-top: 20px;
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+</style>
+
+{% if panier.items.exists %}
+<div class="container" style="background-color: aliceblue; border-radius: 5px;">
+    <h2 class="text-2xl font-bold text-green-800 mb-4 text-center">Mon Panier</h2>
+
+<table>
+    <thead>
+        <tr>
+            <th>Produit</th>
+            <th>Quantité</th>
+            <th>Prix unitaire (FCFA)</th>
+            <th>Prix total (FCFA)</th>
+            <th>Action</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for item in panier.items.all %}
+        <tr>
+            <td>{{ item.offre_produit.produit.nom }}</td>
+ <td>
+                <form action="{% url 'commandes:modifier_quantite' item.id %}" method="post" style="display:inline;">
+                    {% csrf_token %}
+                    <button type="submit" name="action" value="decrease" class="btn btn-supprimer">-</button>
+                </form>
+
+                {{ item.quantite }}
+
+                <form action="{% url 'commandes:modifier_quantite' item.id %}" method="post" style="display:inline;">
+                    {% csrf_token %}
+                    <button type="submit" name="action" value="increase" class="btn btn-vider">+</button>
+                </form>
+            </td>
+            <td>{{ item.offre_produit.prix_reduit|floatformat:0 }} FCFA</td>
+            <td>{{ item.prix_total|floatformat:0 }} FCFA</td>
+            <td>
+                <a href="{% url 'commandes:supprimer_du_panier' item.id %}" class="btn btn-supprimer">Supprimer</a>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<p class="text-right mt-4 font-bold text-lg">
+    Total général : {{ total_general|floatformat:0 }} FCFA
+</p>
+
+<div class="actions">
+    <a href="{% url 'commandes:vider_panier' %}" class="btn btn-vider" style="background-color: #e53e3e; margin-bottom: 30px;">Vider le panier</a>
+    <a href="{% url 'commandes:passer_commande' %}" class="btn btn-vider" style=" margin-bottom: 30px;">Passer la commande</a>
+</div>
+
+{% else %}
+<p class="text-center text-gray-600 italic mt-6">Votre panier est vide.</p>
+<script>
+    document.querySelectorAll('form[action*="modifier_quantite"]').forEach(form => {
+        form.addEventListener('submit', function (e) {
+            e.preventDefault(); // empêche le reload
+            const formData = new FormData(form);
+            fetch(form.action, {
+                method: 'POST',
+                body: formData,
+                headers: { 'X-Requested-With': 'XMLHttpRequest' }
+            })
+                .then(response => window.location.reload()); // recharge le panier pour mettre à jour le total
+        });
+    });
+</script>
+
+{% endif %}
+</div>
+</div>
+{% endblock %}

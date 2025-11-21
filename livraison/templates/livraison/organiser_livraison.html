@@ -1,0 +1,94 @@
+{% extends 'base.html' %}
+
+{% block title %}Gestion des Livraisons{% endblock %}
+
+{% block content %}
+<section class="w-full max-w-full mx-auto my-8" style="background-color: white; border-radius: 5%;">
+
+<div class="container mt-4">
+    <div class="row">
+        <!-- Colonne gauche : formulaire -->
+        <div class="col-md-5">
+            <div class="card shadow-lg border-0 rounded-lg">
+                <div class="card-header bg-success text-white text-center">
+                    <h3 class="font-bold my-3">Planifier une Livraison</h3>
+                </div>
+                <div class="card-body p-4">
+                    <form method="post">
+                        {% csrf_token %}
+                        {% for field in form %}
+                            <div class="mb-3">
+                                <label for="{{ field.id_for_label }}" class="form-label fw-bold">{{ field.label }}</label>
+                                {{ field }}
+                                {% if field.help_text %}
+                                    <small class="form-text text-muted">{{ field.help_text }}</small>
+                                {% endif %}
+                                {% for error in field.errors %}
+                                    <div class="text-danger">{{ error }}</div>
+                                {% endfor %}
+                            </div>
+                        {% endfor %}
+                        <button type="submit" class="btn btn-success w-full mt-3">Planifier</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Colonne droite : liste des livraisons -->
+        <div class="col-md-7">
+            <div class="card shadow-lg border-0 rounded-lg">
+                <div class="card-header bg-success text-white text-center">
+                    <h3 class="font-bold my-3">Liste des Livraisons</h3>
+                </div>
+                <div class="card-body p-0">
+                    <table class="table table-hover mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>ID</th>
+                                <th>Commande</th>
+                                <th>Transporteur</th>
+                                <th>Date début</th>
+                                <th>Statut</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for livraison in livraisons %}
+                            <tr>
+                                <td>{{ livraison.id }}</td>
+                                <td>{{ livraison.commande.num_com }}</td>
+                                <td>
+                                    {% if livraison.transporteur %}
+                                        {{ livraison.transporteur.utilisateur.username }}
+                                    {% else %}
+                                        Non assigné
+                                    {% endif %}
+                                </td>
+                                <td>{{ livraison.date_deb|date:"d/m/Y H:i" }}</td>
+                                <td>{{ livraison.status_livraison }}</td>
+                                <td>
+                                    <a href="{% url 'livraison:modifier_service' livraison.id %}" class="btn btn-sm btn-warning">Modifier</a>
+                                    <a href="#" class="btn btn-sm btn-danger"
+                                       onclick="return confirm('Voulez-vous vraiment supprimer cette livraison ?')">Supprimer</a>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="6" class="text-center">Aucune livraison planifiée.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    input.form-control, select.form-control, textarea.form-control {
+        font-size: 0.95rem;
+    }
+</style>
+</section>
+{% endblock %}

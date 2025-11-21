@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="w-full max-w-3xl mx-auto my-12 px-4">
+    <div class="card shadow-lg border-0 rounded-3 overflow-hidden">
+        <!-- En-tête -->
+        <div class="card-header bg-success text-white text-center py-4">
+            <h3 class="fw-bold">Noter le produit : {{ produit.nom }}</h3>
+        </div>
+
+        <!-- Corps du formulaire -->
+        <div class="card-body p-4" style="background-color: #f9f9f9;">
+            <form method="post" class="space-y-4">
+                {% csrf_token %}
+
+                <!-- Champ note -->
+                <div class="mb-3">
+                    {{ form.note.label_tag }}
+                    {{ form.note }}
+                    {% for error in form.note.errors %}
+                        <div class="text-danger">{{ error }}</div>
+                    {% endfor %}
+                </div>
+
+                <!-- Champ commentaire -->
+                <div class="mb-3">
+                    {{ form.commentaire.label_tag }}
+                    {{ form.commentaire }}
+                    {% for error in form.commentaire.errors %}
+                        <div class="text-danger">{{ error }}</div>
+                    {% endfor %}
+                </div>
+
+                <!-- Bouton d'envoi -->
+                <div class="text-center mt-4">
+                    <button type="submit" class="btn btn-success px-4 py-2 fw-bold">
+                        Envoyer
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</section>
+
+<style>
+    .card {
+        border-radius: 15px;
+    }
+    .btn-success {
+        border-radius: 25px;
+        transition: background-color 0.3s ease;
+    }
+    .btn-success:hover {
+        background-color: #218838;
+    }
+</style>
+{% endblock %}

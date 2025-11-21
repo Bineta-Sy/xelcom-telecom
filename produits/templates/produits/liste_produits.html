@@ -1,0 +1,24 @@
+<h1 class="text-center mb-4">
+Produits de la catégorie : {{ categorie.nom|default:"(Catégorie inconnue)" }}
+</h1>
+
+<div class="row">
+{% if produits %}
+    {% for produit in produits %}
+        <div class="col-md-4 mb-4">
+            <div class="card h-100">
+                {% if produit.images.count %}
+                    <img src="{{ produit.images.first.url.url }}" alt="{{ produit.nom }}">
+                {% endif %}
+                <div class="card-body">
+                    <h5 class="card-title">{{ produit.nom }}</h5>
+                    <p class="card-text">{{ produit.description|truncatechars:100 }}</p>
+                    <p class="card-text fw-bold">{{ produit.prix }} FCFA</p>
+                </div>
+            </div>
+        </div>
+    {% endfor %}
+{% else %}
+    <p class="text-center">Aucun produit n’a encore été ajouté dans cette catégorie.</p>
+{% endif %}
+</div>

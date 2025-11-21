@@ -1,0 +1,25 @@
+{% for categorie in categories %}
+    <h3 class="text-xl font-bold text-green-800 mb-2">{{ categorie.nom }}</h3>
+
+    <!-- Image principale -->
+    {% if categorie.image %}
+        <img src="{{ categorie.image.url }}" alt="Image principale" class="w-48 h-48 object-cover rounded-lg shadow-md mb-4">
+    {% endif %}
+
+    <!-- Images supplémentaires -->
+    <div class="grid grid-cols-3 gap-4">
+        {% for img in categorie.images.all %}
+            {% if categorie.image and img.id == categorie.image.id %}
+                {# on saute l'image principale #}
+            {% else %}
+                <img src="{{ img.image.url }}" alt="Image de {{ categorie.nom }}" class="w-full h-48 object-cover rounded-lg shadow-md">
+            {% endif %}
+        {% empty %}
+            <p class="text-gray-500 italic">Aucune image supplémentaire</p>
+        {% endfor %}
+    </div>
+
+    <a href="{% url 'produits:produits_par_categorie' categorie.id %}" class="bg-green-700 hover:bg-green-800 text-white py-2 px-4 rounded-lg mt-2 inline-block">
+        Voir tous les produits de {{ categorie.nom }}
+    </a>
+{% endfor %}

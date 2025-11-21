@@ -1,0 +1,149 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ produit.nom }} - AgroTeranga{% endblock %}
+
+{% block content %}
+<div class="max-w-6xl mx-auto py-10">
+    <div class="bg-white rounded-lg shadow-lg overflow-hidden md:flex md:space-x-6">
+
+        <!-- Colonne gauche : Images -->
+        <div class="md:w-1/2 p-4 flex flex-col items-center">
+            {% if produit.images.exists %}
+                {% with images=produit.images.all %}
+                    <!-- Première image centrée -->
+                    <div class="mb-4 w-full flex justify-center">
+                        <img id="mainImage" src="{{ images.0.url.url }}" 
+                             alt="{{ produit.nom }} - image 1" 
+                             class="w-full max-w-md h-96 object-cover rounded">
+                    </div>
+
+                    <!-- Carousel horizontal Glide.js pour les autres images -->
+                    {% if images|length > 1 %}
+                        <div class="glide w-full max-w-md">
+                            <div class="glide__track" data-glide-el="track">
+                                <ul class="glide__slides">
+                                    {% for image in images %}
+                                        {% if not forloop.first %}
+                                        <li class="glide__slide">
+                                            <img src="{{ image.url.url }}" 
+                                                 alt="{{ produit.nom }} - image {{ forloop.counter }}" 
+                                                 class="h-24 object-cover rounded cursor-pointer"
+                                                 onclick="document.getElementById('mainImage').src='{{ image.url.url }}'">
+                                        </li>
+                                        {% endif %}
+                                    {% endfor %}
+                                </ul>
+                            </div>
+
+                            <!-- Flèches -->
+                            <div class="glide__arrows" data-glide-el="controls">
+                                <button class="glide__arrow glide__arrow--left" data-glide-dir="<">‹</button>
+                                <button class="glide__arrow glide__arrow--right" data-glide-dir=">">›</button>
+                            </div>
+                        </div>
+                    {% endif %}
+                {% endwith %}
+            {% else %}
+                <div class="w-full h-96 flex justify-center">
+                    <img src="{% static 'images/default-product.jpg' %}" 
+                         alt="{{ produit.nom }}" 
+                         class="w-full max-w-md h-full object-cover rounded">
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- Colonne droite : Infos produit -->
+        <div class="md:w-1/2 p-6 flex flex-col justify-between md:mt-0 mt-6 md:pl-4">
+            <div>
+                <h1 class="text-2xl font-bold text-green-800 mb-4">{{ produit.nom }}</h1>
+
+                <h2 class="text-lg font-semibold mb-2 text-gray-700">Description</h2>
+                <p class="mb-4 text-gray-600">{{ produit.description }}</p>
+
+                {% if produit.offres.exists %}
+                    {% with offre=produit.offres.first %}
+                        <p class="text-gray-500 line-through">
+                            Prix initial : {{ produit.prix }} FCFA
+                        </p>
+                        <p class="text-red-600 font-bold text-lg">
+                            Prix réduit : {{ offre.prix_reduit }} FCFA 
+                            (-{{ offre.pourcentage_reduction }}%)
+                        </p>
+
+                        <!-- Bouton Ajouter au panier -->
+                        <a href="{% url 'commandes:ajouter_au_panier' offre.id %}" 
+                           class="bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700 transition mt-4 inline-block">
+                           Ajouter au panier
+                        </a>
+                    {% endwith %}
+                {% else %}
+                    <p class="text-lg font-bold text-green-800 mb-4">
+                        Prix : {{ produit.prix }} FCFA
+                    </p>
+                    <!-- Bouton désactivé si pas d'offre -->
+                    <a href="#" class="bg-gray-300 text-gray-500 px-4 py-2 rounded cursor-not-allowed mt-4 inline-block">
+                        Ajouter au panier
+                    </a>
+                {% endif %}
+
+                <p class="mt-4">
+                    <span class="font-semibold text-gray-700">Producteur :</span> 
+                    {{ produit.producteur.utilisateur.username }}
+                </p>
+                <p>
+                    <span class="font-semibold text-gray-700">Catégorie :</span> 
+                    {{ produit.categorie.nom }}
+                </p>
+
+                <p>
+                    <span class="font-semibold text-gray-700">Zones :</span>
+                    {% if produit.zones.all %}
+                        {% for zone in produit.zones.all %}
+                            {{ zone.nom }}{% if not forloop.last %}, {% endif %}
+                        {% endfor %}
+                    {% else %}
+                        Non définie
+                    {% endif %}
+                </p>
+
+                {% if produit.valide %}
+                    <p class="text-green-600 font-semibold mt-4">✅ Produit validé</p>
+                {% else %}
+                    <p class="text-red-600 font-semibold mt-4">⏳ En attente de validation</p>
+                {% endif %}
+            </div>
+
+            <!-- Bouton Retour -->
+            <div class="mt-6">
+                <a href="{% url 'produits:liste_categories_avec_produits' %}" 
+                   class="bg-gray-300 text-gray-800 px-4 py-2 rounded hover:bg-gray-400 transition">
+                   Retour
+                </a>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<!-- Glide.js : Initialisation -->
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    if (document.querySelector('.glide')) {
+        new Glide('.glide', {
+            type: 'carousel',
+            startAt: 0,
+            perView: 3,
+            gap: 10,
+            autoplay: 3000,
+            hoverpause: true,
+            breakpoints: {
+                768: { perView: 2 },
+                480: { perView: 1 }
+            }
+        }).mount();
+    }
+});
+</script>
+
+{% endblock %}

@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+{% block content %}
+<div id="map" style="height:500px;"></div>
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+
+<script>
+function initMap() {
+    const map = L.map('map').setView([14.6928, -17.4467], 12); // Vue par défaut Dakar
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
+
+    let marker;
+
+    if (navigator.geolocation) {
+        navigator.geolocation.watchPosition(function(pos) {
+            const lat = pos.coords.latitude;
+            const lng = pos.coords.longitude;
+
+            if (marker) {
+                marker.setLatLng([lat, lng]);
+            } else {
+                marker = L.marker([lat, lng]).addTo(map).bindPopup("Ma position actuelle").openPopup();
+            }
+            map.setView([lat, lng], 14);
+
+            // 👉 Envoi automatique au serveur Django
+            fetch("{% url 'livraison:maj_localisation' %}", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "X-CSRFToken": "{{ csrf_token }}"
+                },
+                body: JSON.stringify({ latitude: lat, longitude: lng })
+            });
+        });
+    } else {
+        alert("La géolocalisation n'est pas supportée par votre navigateur.");
+    }
+}
+window.onload = initMap;
+</script>
+
+{% endblock %}

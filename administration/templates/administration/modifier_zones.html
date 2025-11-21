@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+
+{% block title %}Modifier la zone{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <h2 class="mb-4 text-green-700">Modifier la zone : {{ zone.nom }}</h2>
+
+    <div class="row">
+        <!-- Formulaire de modification -->
+        <div class="col-md-6">
+            <div class="bg-white p-4 rounded shadow-sm">
+                <form method="post">
+                    {% csrf_token %}
+                    {{ form.non_field_errors }}
+
+                    <div class="mb-3">
+                        {{ form.nom.label_tag }}
+                        {{ form.nom }}
+                        {{ form.nom.errors }}
+                    </div>
+
+                    <div class="mb-3">
+                        {{ form.region.label_tag }}
+                        {{ form.region }}
+                        {{ form.region.errors }}
+                    </div>
+
+                    <button type="submit" class="btn btn-success">Enregistrer</button>
+                    <a href="{% url 'administration:ajouter_zone' %}" class="btn btn-secondary">Annuler</a>
+                </form>
+            </div>
+        </div>
+
+        <!-- Optionnel : afficher la liste des zones à droite -->
+        <div class="col-md-6">
+            <div class="bg-white p-4 rounded shadow-sm">
+                <h4 class="mb-3 text-green-700">Liste des zones</h4>
+                <ul class="list-group">
+                    {% for z in zones %}
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            {{ z.nom }} ({{ z.region.nom }})
+                            <a href="{% url 'administration:modifier_zone' z.id %}" class="btn btn-sm btn-primary">Modifier</a>
+                        </li>
+                    {% empty %}
+                        <li class="list-group-item">Aucune zone enregistrée.</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

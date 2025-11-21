@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+
+{% block title %}Ajouter un produit{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <h2 class="mb-4 text-green-700">Ajouter un produit</h2>
+
+    {% if erreur %}
+        <div class="alert alert-danger">{{ erreur }}</div>
+    {% endif %}
+
+    <form method="post" enctype="multipart/form-data" class="bg-white p-4 rounded shadow-sm">
+        {% csrf_token %}
+
+        <!-- Nom du produit -->
+        <div class="mb-3">
+            <label class="form-label fw-bold">Nom du produit</label>
+            <input type="text" name="nom" class="form-control" required>
+        </div>
+
+        <!-- Prix -->
+        <div class="mb-3">
+            <label class="form-label fw-bold">Prix</label>
+            <input type="number" name="prix" class="form-control" step="0.01" required>
+        </div>
+
+        <!-- Description -->
+        <div class="mb-3">
+            <label class="form-label fw-bold">Description</label>
+            <textarea name="description" class="form-control" rows="3"></textarea>
+        </div>
+
+        <!-- Catégorie -->
+        <div class="mb-3">
+            <label class="form-label fw-bold">Catégorie</label>
+            <select name="categorie" class="form-select" required>
+                <option value="">-- Choisir une catégorie --</option>
+                {% for cat in categories %}
+                    <option value="{{ cat.id }}">{{ cat.nom }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <!-- Zone -->
+        <div class="mb-3">
+            <label class="form-label fw-bold">Zone</label>
+            <select name="zone" class="form-select">
+                <option value="">-- Choisir une zone --</option>
+                {% for z in zones %}
+                    <option value="{{ z.id }}">{{ z.nom }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <!-- Images -->
+        <div class="mb-3">
+            <label class="form-label fw-bold">Images du produit</label>
+            <input type="file" name="images" multiple class="form-control">
+            <div class="form-text">Vous pouvez sélectionner plusieurs images.</div>
+        </div>
+
+        <button type="submit" class="btn btn-success me-2">➕ Ajouter</button>
+        <a href="{% url 'liste_produits_par_producteur' %}" class="btn btn-secondary">Annuler</a>
+    </form>
+</div>
+{% endblock %}

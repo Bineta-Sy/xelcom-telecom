@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+
+{% block title %}Modifier Catégorie{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card shadow-lg border-0 rounded-lg mt-5">
+            <div class="card-header bg-green-700 text-white text-center">
+                <h3 class="font-bold my-4">Modifier la catégorie : {{ categorie.nom }}</h3>
+            </div>
+            <div class="card-body p-4">
+                <form method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+
+                    {% for field in form %}
+                    <div class="mb-3">
+                        <label for="{{ field.id_for_label }}" class="form-label">{{ field.label }}</label>
+                        {{ field }}
+                        {% if field.help_text %}
+                        <small class="form-text text-muted">{{ field.help_text }}</small>
+                        {% endif %}
+                        {% for error in field.errors %}
+                        <div class="text-danger">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                    {% endfor %}
+
+                    {% if categorie.image %}
+                    <div class="mb-3 text-center">
+                        <label class="form-label">Image actuelle :</label>
+                        <br>
+                        <img src="{{ categorie.image.url }}" alt="{{ categorie.nom }}" class="rounded shadow-md mt-2" style="max-width:200px;">
+                    </div>
+                    {% endif %}
+
+                    <button type="submit" class="btn btn-success btn-block w-full mt-4">
+                        Enregistrer les modifications
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

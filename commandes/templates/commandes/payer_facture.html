@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="w-full max-w-4xl mx-auto my-10 px-6">
+    <div class="bg-white rounded-2xl shadow-xl border border-gray-200 p-10">
+        
+        <!-- Titre principal -->
+        <h2 class="text-3xl font-extrabold text-green-700 mb-6 text-center">
+            Paiement de la commande 
+            <span class="text-green-900">{{ commande.num_com }}</span>
+        </h2>
+
+        <!-- Montant et facture -->
+        <div class="bg-gray-50 border border-gray-200 rounded-xl p-6 mb-8 shadow-inner">
+            <p class="text-lg text-gray-700 mb-2">
+                <strong class="text-gray-800">Montant total :</strong> 
+                <span class="text-2xl font-bold text-green-700">{{ commande.total|floatformat:2 }} FCFA</span>
+            </p>
+            <p class="text-lg text-gray-700">
+                <strong class="text-gray-800">Facture :</strong> 
+                <span class="text-xl font-medium">{{ facture.num_facture }}</span>
+            </p>
+        </div>
+
+        <!-- Section Paiement -->
+        {% if facture.statut != "payée" %}
+            <form method="post" class="flex flex-col gap-4">
+                {% csrf_token %}
+                <button type="submit" name="moyen" value="cinetpay" 
+                    class="bg-yellow-500 hover:bg-yellow-600 text-white font-semibold py-3 rounded-xl flex items-center justify-center gap-3 text-lg shadow-md transition duration-300">
+                    📲 Payer avec CinetPay (Orange Money / Wave)
+                </button>
+                <button type="submit" name="moyen" value="paypal" 
+                    class="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 rounded-xl flex items-center justify-center gap-3 text-lg shadow-md transition duration-300">
+                    💳 Payer avec PayPal
+                </button>
+            </form>
+        {% else %}
+            <!-- Message succès -->
+            <div class="bg-green-50 border border-green-300 mt-6 p-6 rounded-xl shadow-inner text-center">
+                <p class="text-lg font-semibold text-green-800 mb-4">
+                    ✅ Cette commande est déjà payée.
+                </p>
+                {% if facture.pdf_url %}
+                    <a href="{{ facture.pdf_url }}" 
+                       class="bg-green-700 hover:bg-green-800 text-white px-6 py-3 rounded-xl shadow-md text-lg transition duration-300 inline-block" 
+                       target="_blank">
+                        📄 Télécharger la facture
+                    </a>
+                {% endif %}
+            </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+
+{% block title %}{{ produit.nom }} | Détail{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row">
+        <!-- Colonne gauche : Images -->
+        <div class="col-md-6">
+            {% if produit.images.all %}
+                {% with produit.images.all as images %}
+                    <!-- Première image en grand -->
+                    <div class="mb-3">
+                        <img src="{{ images.0.url }}" class="img-fluid rounded" alt="{{ produit.nom }}">
+                    </div>
+
+                    <!-- Carousel pour les autres images (s'il y en a) -->
+                    {% if images|length > 1 %}
+                        <div id="carouselProduit" class="carousel slide" data-bs-ride="carousel">
+                            <div class="carousel-inner">
+                                {% for img in images %}
+                                    {% if not forloop.first %}
+                                    <div class="carousel-item {% if forloop.first %}active{% endif %}">
+                                        <img src="{{ img.url }}" class="d-block w-100" alt="{{ produit.nom }} image {{ forloop.counter }}">
+                                    </div>
+                                    {% endif %}
+                                {% endfor %}
+                            </div>
+                            <button class="carousel-control-prev" type="button" data-bs-target="#carouselProduit" data-bs-slide="prev">
+                                <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+                                <span class="visually-hidden">Précédent</span>
+                            </button>
+                            <button class="carousel-control-next" type="button" data-bs-target="#carouselProduit" data-bs-slide="next">
+                                <span class="carousel-control-next-icon" aria-hidden="true"></span>
+                                <span class="visually-hidden">Suivant</span>
+                            </button>
+                        </div>
+                    {% endif %}
+                {% endwith %}
+            {% endif %}
+        </div>
+
+        <!-- Colonne droite : Texte et infos -->
+        <div class="col-md-6">
+            <h2>{{ produit.nom }}</h2>
+            <p class="lead">{{ produit.description }}</p>
+            <p class="fw-bold">Prix : {{ produit.prix }} FCFA</p>
+            <p class="fw-bold">Zone : {{ produit.zone }} </p>
+            
+            {% if offre %}
+                <h3>Promotion en cours !</h3>
+                <p>{{ offre.description }}</p>
+                <p>Début : {{ offre.date_debut }}</p>
+                <p>Fin : {{ offre.date_fin }}</p>
+            {% else %}
+                <p>Aucune promotion en cours pour ce produit.</p>
+            {% endif %}
+            
+            <a href="#" class="btn btn-success">Ajouter au panier</a>
+            <a href="{% url 'produits:liste_produits' %}" class="btn btn-secondary">Retour</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

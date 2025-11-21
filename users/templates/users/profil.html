@@ -1,0 +1,279 @@
+{% extends 'base.html' %}
+{% block title %}Mon Profil{% endblock %}
+{% block content %}
+<div class="container mt-4" style="background-color: aliceblue; border-radius: 20px;">
+    <h1 style="background-color: aliceblue; text-align: center; height: 50%; padding: 0%;
+    text-transform: uppercase; font-family: ALGERIAN; font-style: italic
+    ; font-weight: bold; color: green;">Mon Profil</h1>
+
+    <div class="row">
+    <!-- Profil utilisateur -->
+    <div class="col-md-4 mb-3">
+        <div class="card shadow-sm border-success h-100">
+            <div class="card-body text-center d-flex flex-column align-items-center">
+                <img src="{% if user.photo_profil %}{{ user.photo_profil.url }}{% else %}https://via.placeholder.com/150{% endif %}"
+                     alt="Photo de profil"
+                     class="rounded-circle mb-3"
+                     style="width: 150px; height: 150px; object-fit: cover; border: 2px solid green;">
+                <h5 class="card-title">{{ user.first_name }} {{ user.last_name }}</h5>
+                <p class="text-muted">{{ user.role|capfirst }}</p>
+                <a href="{% url 'users:modifier_profil' %}" class="btn btn-success mt-auto">Modifier le profil</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Informations du compte -->
+    <div class="col-md-8 mb-3">
+        <div class="card shadow-sm border-success h-100 d-flex flex-column">
+            <div class="card-header text-center text-white"
+                 style="background-color: green; text-transform: uppercase; font-style: italic; font-weight: bold;">
+                Informations du compte
+            </div>
+            <div class="card-body flex-grow-1">
+                <ul class="list-group list-group-flush">
+                    <li class="list-group-item"><strong>Email :</strong> {{ user.email }}</li>
+                    <li class="list-group-item"><strong>Nom d'utilisateur :</strong> {{ user.username }}</li>
+                    <li class="list-group-item"><strong>Adresse :</strong> {{ user.adresse }}</li>
+                    <li class="list-group-item"><strong>Langue :</strong> {{ user.langue }}</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+    <!-- Section dynamique selon le rôle -->
+    <div class="row mt-2">
+        <div class="col-12">
+            {% if user.role == 'acheteur' %}
+{% if user.role == 'acheteur' %}
+<div class="card shadow-lg mt-4 border-success">
+    <!-- En-tête -->
+    <div class="card-header text-center text-white fw-bold"
+         style="background-color: green; font-size: 1.3rem; text-transform: uppercase; font-style: italic;">
+        Mes Commandes
+    </div>
+
+    <div class="card-body p-0">
+        {% if commandes %}
+        <div class="table-responsive">
+            <table class="table table-hover table-striped table-bordered align-middle m-0">
+                <thead class="table-dark text-center">
+                    <tr>
+                        <th>#</th>
+                        <th>Produit</th>
+                        <th>Quantité</th>
+                        <th>Producteur</th>
+                        <th>Statut Commande</th>
+                        <th>Statut Livraison</th>
+                        <th>Détails</th>
+                        <th>Action</th>
+                        <th>Livré</th>
+                        <th>Suivi</th>
+                    </tr>
+                </thead>
+                <tbody class="text-center">
+                    {% for commande in commandes %}
+                        {% for detail in commande.details.all %}
+                        <tr>
+                            <td class="fw-bold">{{ forloop.parentloop.counter }}.{{ forloop.counter }}</td>
+                            <td>{{ detail.offre_produit.produit.nom }}</td>
+                            <td>{{ detail.quantite }}</td>
+                            <td>{{ detail.offre_produit.produit.producteur.utilisateur.username }}</td>
+
+                            <!-- Statut Commande -->
+                            <td>
+                                {% if commande.status == 'Validée' %}
+                                    <span class="badge bg-success px-3 py-2">Validée</span>
+                                {% elif commande.status == 'Annulée' %}
+                                    <span class="badge bg-danger px-3 py-2">Annulée</span>
+                                {% else %}
+                                    <span class="badge bg-warning text-dark px-3 py-2">En attente</span>
+                                {% endif %}
+                            </td>
+
+                            <!-- Statut Livraison -->
+                            <td>
+                                {% if commande.livraison %}
+                                    <span class="badge bg-secondary px-3 py-2">{{ commande.livraison.status_livraison }}</span>
+                                {% else %}
+                                    <span class="text-muted">Non planifiée</span>
+                                {% endif %}
+                            </td>
+
+                            <!-- Détails -->
+                            <td>
+                                <a href="{% url 'commandes:details_commande' commande.id %}" 
+                                   class="btn btn-info btn-sm rounded-pill shadow-sm">
+                                    Détails
+                                </a>
+                            </td>
+
+                            <!-- Action (Annuler ou Supprimer) -->
+                            <td>
+                                {% if commande.status == 'Validée' and commande.livraison and commande.livraison.status_livraison == 'Livrée' %}
+                                    <!-- Bouton Supprimer -->
+                                    <form action="{% url 'commandes:supprimer_ma_commande' commande.id %}" method="post" class="d-inline">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn btn-danger btn-sm rounded-pill shadow-sm"
+                                                onclick="return confirm('Voulez-vous vraiment supprimer cette commande ?');">
+                                            Supprimer
+                                        </button>
+                                    </form>
+                                {% elif commande.status != 'Annulée' %}
+                                    <!-- Bouton Annuler -->
+                                    <form action="{% url 'commandes:annuler_commande' commande.id %}" method="post" class="d-inline">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn btn-danger btn-sm rounded-pill shadow-sm"
+                                                onclick="return confirm('Voulez-vous vraiment annuler cette commande ?');">
+                                            Annuler
+                                        </button>
+                                    </form>
+                                {% endif %}
+                            </td>
+
+                            <!-- Livré -->
+                            <td>
+                                {% if commande.livraison and commande.livraison.status_livraison == 'En cours' %}
+                                <form action="{% url 'livraison:marquer_livre' commande.livraison.id %}" method="post" class="d-inline">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-success btn-sm rounded-pill shadow-sm">
+                                        Livré
+                                    </button>
+                                </form>
+                                {% endif %}
+                            </td>
+
+                            <!-- Suivi -->
+                            <td>
+                                {% if commande.livraison and commande.livraison.status_livraison == 'En cours' %}
+                                <a href="{% url 'livraison:localisation_livreur' commande.livraison.id %}" 
+                                   class="btn btn-primary btn-sm rounded-pill shadow-sm">
+                                    Suivi
+                                </a>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p class="p-3 text-center text-muted fw-bold">
+            Aucune commande pour le moment.
+        </p>
+        {% endif %}
+    </div>
+</div>
+{% endif %}
+
+
+            {% elif user.role == 'producteur' %}
+            <!-- Le graphe  des statistique par producteur -->
+             <div>
+                    {% include "users/statistiques.html" %}   
+             </div>         
+            <!-- Table des commandes pour le producteur -->
+            <div class="card shadow-sm">
+                <div class="card-header text-center text-white"
+                     style="background-color: green; text-transform: uppercase; font-style: italic; font-weight: bold;">
+                    Mes Commandes
+                </div>
+                <div class="card-body p-0">
+                    {% if commandes %}
+                    <table class="table table-bordered table-striped m-0">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>ID</th>
+                                <th>Produit</th>
+                                <th>Quantité</th>
+                                <th>Client</th>
+                                <th>Statut</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for commande in commandes %}
+                                {% for detail in commande.details.all %}
+                                <tr>
+                                    <td>{{ forloop.parentloop.counter }}.{{ forloop.counter }}</td>
+                                    <td>{{ detail.offre_produit.produit.nom }}</td>
+                                    <td>{{ detail.quantite }}</td>
+                                    <td>{{ commande.acheteur.utilisateur.username }}</td>
+                                    <td>
+                                        {% if commande.status == 'Validée' %}
+                                            <span class="badge bg-success">Validée</span>
+                                        {% elif commande.status == 'Annulée' %}
+                                            <span class="badge bg-danger">Annulée</span>
+                                        {% else %}
+                                            <span class="badge bg-warning text-dark">En attente</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if commande.status == 'En cours' %}
+                                            <form action="{% url 'commandes:valider_commande' commande.id %}" method="post" class="d-inline">
+                                                {% csrf_token %}
+                                                <button type="submit" class="btn btn-success btn-sm">Valider</button>
+                                            </form>
+                                            <form action="{% url 'commandes:annuler_commande' commande.id %}" method="post" class="d-inline">
+                                                {% csrf_token %}
+                                                <button type="submit" class="btn btn-danger btn-sm">Annuler</button>
+                                            </form>
+                                        {% else %}
+                                            <span class="text-muted">Aucune action</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                    {% else %}
+                    <p class="p-3 text-center">Aucune commande pour le moment.</p>
+                    {% endif %}
+                </div>
+            </div>
+
+         {% elif user.role == 'transporteur' %}
+<div class="card shadow-sm p-3">
+    <h5 class="text-center mb-3">Mes livraisons</h5>
+    {% if livraisons %}
+        <table class="table table-bordered table-striped">
+            <thead class="table-dark">
+                <tr>
+                    <th>ID</th>
+                    <th>Commande</th>
+                    <th>Acheteur</th>
+                    <th>Adresse</th>
+                    <th>Date début</th>
+                    <th>Date fin</th>
+                    <th>Statut</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for livraison in livraisons %}
+                <tr>
+                    <td>{{ forloop.counter }}</td>
+                    <td>{{ livraison.commande.num_com }}</td>
+                    <td>{{ livraison.commande.acheteur.utilisateur.first_name }} {{ livraison.commande.acheteur.utilisateur.last_name }}</td>
+                    <td>{{ livraison.commande.acheteur.utilisateur.adresse }}</td>
+                    <td>{{ livraison.date_deb|date:"d/m/Y H:i" }}</td>
+                    <td>{{ livraison.date_fin|date:"d/m/Y H:i" }}</td>
+                    <td>{{ livraison.status_livraison }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <p class="text-center text-muted">Aucune livraison en cours.</p>
+    {% endif %}
+</div>
+{% endif %}
+
+    </div>
+        {% block messagerie %}
+            {% include 'messagerie/chat.html' with all_users=all_users %}
+        {% endblock %}
+    </div>
+</div>
+{% endblock %}

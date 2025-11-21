@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+{% block title %}Mes abonnés{% endblock %}
+{% block content %}
+<h1 class="mb-4">Mes abonnés</h1>
+
+{% if abonnements %}
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Nom</th>
+            <th>Email</th>
+            <th>Date d'abonnement</th>
+            <th>Statut</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for abonnement in abonnements %}
+        <tr>
+            <td>{{ abonnement.acheteur.first_name }} {{ abonnement.acheteur.last_name }}</td>
+            <td>{{ abonnement.acheteur.email }}</td>
+            <td>{{ abonnement.date_abonnement|date:"d/m/Y H:i" }}</td>
+            <td>
+                {% if abonnement.bloque %}
+                <span class="badge bg-danger">Bloqué</span>
+                {% else %}
+                <span class="badge bg-success">Actif</span>
+                {% endif %}
+            </td>
+            <td>
+                <form method="post" action="{% url 'users:toggle_blocage_abonne' abonnement.id %}">
+                    {% csrf_token %}
+                    {% if abonnement.bloque %}
+                    <button type="submit" class="btn btn-sm btn-success">Débloquer</button>
+                    {% else %}
+                    <button type="submit" class="btn btn-sm btn-danger">Bloquer</button>
+                    {% endif %}
+                </form>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<p>Aucun abonné pour le moment.</p>
+{% endif %}
+
+{% endblock %}

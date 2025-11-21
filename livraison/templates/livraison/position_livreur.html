@@ -1,0 +1,31 @@
+<div id="map-transporteur" style="height:500px;"></div>
+
+<script>
+function suiviTransporteur(transporteurId) {
+    const map = L.map('map-transporteur').setView([14.6928, -17.4467], 7);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
+
+    let marker;
+
+    // Actualisation toutes les 5 secondes
+    setInterval(() => {
+        fetch(`/get-localisation/${transporteurId}/`)
+            .then(response => response.json())
+            .then(data => {
+                if (data.latitude && data.longitude) {
+                    if (marker) {
+                        marker.setLatLng([data.latitude, data.longitude]);
+                    } else {
+                        marker = L.marker([data.latitude, data.longitude])
+                            .addTo(map)
+                            .bindPopup("Transporteur en déplacement")
+                            .openPopup();
+                    }
+                    map.setView([data.latitude, data.longitude], 14);
+                }
+            });
+    }, 5000);
+}
+
+suiviTransporteur(user.id); 
+</script>

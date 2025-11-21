@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+
+{% block title %}Gestion des zones{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 style="text-transform: uppercase
+            ; font-family: ALGERIAN; color: forestgreen; font-weight: bold; font-style: italic; 
+            text-align: center;
+            margin-left: 33%; font-size: 30px;">Gestion des zones d'activites</h1>
+    </div>
+<div class="container mt-5">
+    <div class="row">
+        <!-- Formulaire à gauche -->
+        <div class="col-md-5">
+            <h3 class="form-header">Ajouter une zone</h3>
+            <div class="card p-3 shadow-sm">
+                <form method="post">
+                    {% csrf_token %}
+                    {{ form.non_field_errors }}
+
+                    <div class="mb-3">
+                        {{ form.nom.label_tag }}
+                        {{ form.nom }}
+                        {{ form.nom.errors }}
+                    </div>
+
+                    <div class="mb-3">
+                        {{ form.region.label_tag }}
+                        {{ form.region }}
+                        {{ form.region.errors }}
+                    </div>
+
+                    <button type="submit" class="btn btn-success btn-animated mt-2">Ajouter</button>
+                    <a href="#" class="btn btn-secondary mt-2">Annuler</a>
+                </form>
+            </div>
+        </div>
+
+        <!-- Liste des zones à droite -->
+        <div class="col-md-7">
+            <h3 class="form-header">Liste des zones</h3>
+            <div class="card p-3 shadow-sm">
+                <table class="table table-bordered table-hover">
+                    <thead class="table-success">
+                        <tr>
+                            <th>Nom</th>
+                            <th>Région</th>
+                            <th>Modifier</th>
+                            <th>Supprimer</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for zone in zones %}
+                        <tr>
+                            <td>{{ zone.nom }}</td>
+                            <td>{{ zone.region }}</td>
+                            <td>
+                                <a href="{% url 'administration:modifier_zone' zone.id %}"
+                                   class="btn btn-warning btn-sm">Modifier</a>
+                            </td>
+                            <td>
+                                <form action="{% url 'administration:supprimer_zone' zone.id %}" method="post" style="display:inline;">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-danger btn-sm"
+                                            onclick="return confirm('Voulez-vous vraiment supprimer cette zone ?');">
+                                        Supprimer
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="4" class="text-center">Aucune zone enregistrée.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Styles personnalisés -->
+<style>
+    /* Header du formulaire */
+    .form-header {
+        background: linear-gradient(90deg, #28a745, #218838);
+        color: white;
+        padding: 10px 15px;
+        border-radius: 5px;
+        text-align: center;
+        animation: pulse 2s infinite;
+        font-weight: bold;
+    }
+
+    /* Animation pour les boutons */
+    .btn-animated {
+        background-color: #28a745;
+        border-color: #28a745;
+        transition: transform 0.3s, box-shadow 0.3s;
+    }
+
+    .btn-animated:hover {
+        transform: scale(1.05);
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+    }
+
+    /* Pulse animation */
+    @keyframes pulse {
+        0% { background-color: #28a745; }
+        50% { background-color: #218838; }
+        100% { background-color: #28a745; }
+    }
+
+    /* Titres de tableau */
+    table thead th {
+        text-align: center;
+    }
+
+    table tbody td {
+        vertical-align: middle;
+        text-align: center;
+    }
+</style>
+{% endblock %}
